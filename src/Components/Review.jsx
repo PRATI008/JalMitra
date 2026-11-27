@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import "../Components/CSS/Review.css";
+import api from "../services/api";
 
-const reviews = [
+const defaultReviews = [
   {
     id: 1,
     name: "Priya Sharma",
@@ -47,24 +48,31 @@ const reviews = [
 ];
 
 function Reviews() {
-
+  const [reviewsList, setReviewsList] = useState(defaultReviews);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
+    api.getReviews()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setReviewsList(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
+  useEffect(() => {
+    if (reviewsList.length === 0) return;
     const interval = setInterval(() => {
-
       setCurrent((prev) => {
-        return (prev + 1) % reviews.length;
+        return (prev + 1) % reviewsList.length;
       });
-
     }, 3000);
 
     return () => clearInterval(interval);
+  }, [reviewsList.length]);
 
-  }, []);
-
-  const review = reviews[current];
+  const review = reviewsList[current] || defaultReviews[0];
 
   return (
     <section className="reviews-section">
@@ -92,9 +100,10 @@ function Reviews() {
         <div className="review-top">
 
           <img
-            src={review.image}
+            src={review.image || "/profile-info.png"}
             alt={review.name}
             className="review-image"
+            onError={(e) => { e.target.src = "/profile-info.png"; }}
           />
 
           <div className="review-user">
@@ -126,7 +135,7 @@ function Reviews() {
 
       <div className="review-dots">
 
-        {reviews.map((_, index) => (
+        {reviewsList.map((_, index) => (
 
           <span
             key={index}

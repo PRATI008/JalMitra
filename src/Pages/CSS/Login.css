@@ -90,6 +90,34 @@
     line-height: 1.5;
 }
 
+.login-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+.login-switch {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #71858d;
+}
+
+.login-switch button {
+    width: auto;
+    padding: 0 4px;
+    background: transparent;
+    color: #159bc5;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.login-switch button:hover {
+    background: transparent;
+    color: #164b63;
+}
+
 @media (max-width: 480px) {
 
     .login-page {

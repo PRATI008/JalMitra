@@ -13,24 +13,45 @@ import CustomerDetails from './Pages/CustomerDetails'
 import MyPayment from './Pages/MyPayment'
 import OrderComfirmation from './Pages/OrderComfirmation'
 import Login from './Pages/Login'
+import ProtectedRoute from './components/ProtectedRoute'
 
 const App = () => {
   return (
     <Router>
       <Routes>
+        {/* Public routes */}
         <Route path='/' element={<Splash />} />
         <Route path='/welcome' element={<Welcome />} />
-        <Route path='/home' element={<Home />} />
-         <Route path='/search-bar' element={<SearchBar />} />
-        <Route path='/order' element={<Orders />} />
-        <Route path='/my-profile' element={<MyProfile />} />
-        <Route path='/track-order' element={<TrackOrder />} />
-        <Route path='/payment' element={<MyPayment/>} />
-       
-        <Route path='/supplier/:id' element={<SupplierDetails />} />
-        <Route path='/customer' element={<CustomerDetails />} />
-        <Route path='/order-comfirmation' element={<OrderComfirmation/>} />
         <Route path='/login' element={<Login />} />
+
+        {/* Protected routes — login required */}
+        <Route path='/home' element={
+          <ProtectedRoute><Home /></ProtectedRoute>
+        } />
+        <Route path='/search-bar' element={
+          <ProtectedRoute><SearchBar /></ProtectedRoute>
+        } />
+        <Route path='/supplier/:id' element={
+          <ProtectedRoute><SupplierDetails /></ProtectedRoute>
+        } />
+        <Route path='/customer' element={
+          <ProtectedRoute><CustomerDetails /></ProtectedRoute>
+        } />
+        <Route path='/order-comfirmation' element={
+          <ProtectedRoute><OrderComfirmation /></ProtectedRoute>
+        } />
+        <Route path='/order' element={
+          <ProtectedRoute><Orders /></ProtectedRoute>
+        } />
+        <Route path='/my-profile' element={
+          <ProtectedRoute><MyProfile /></ProtectedRoute>
+        } />
+        <Route path='/track-order' element={
+          <ProtectedRoute><TrackOrder /></ProtectedRoute>
+        } />
+        <Route path='/payment' element={
+          <ProtectedRoute><MyPayment /></ProtectedRoute>
+        } />
       </Routes>
     </Router>
   )

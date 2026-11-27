@@ -58,19 +58,22 @@
 }
 
 .supplier-big-image {
-  width: 78px;
-  height: 78px;
+  width: 96px;
+  height: 96px;
   margin: 0 auto 15px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #e9f8fc;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(21, 155, 197, 0.14);
   font-size: 40px;
 }
 .supplier-big-image img{
-    height: 80px;
-    width: 60px;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
 }
 
 .supplier-main-card h1 {

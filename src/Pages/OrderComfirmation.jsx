@@ -1,7 +1,7 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import { FaCheckCircle } from "react-icons/fa";
+import { FaCheckCircle, FaFileInvoice } from "react-icons/fa";
 import { FaTruck } from "react-icons/fa6";
 import { MdLocationOn, MdPhone } from "react-icons/md";
 import { FaUser } from "react-icons/fa";
@@ -33,16 +33,16 @@ const OrderComfirmation = () => {
     paymentMethod
   } = orderData;
 
-  const orderId = `JM${Date.now().toString().slice(-8)}`;
+  const orderId = orderData.orderId || `JM${Date.now().toString().slice(-8)}`;
 
-  const orderDate = new Date().toLocaleDateString("en-IN");
+  const orderDate = orderData.orderDate || new Date().toLocaleDateString("en-IN");
 
-  const orderTime = new Date().toLocaleTimeString("en-IN", {
+  const orderTime = orderData.orderTime || new Date().toLocaleTimeString("en-IN", {
     hour: "2-digit",
     minute: "2-digit"
   });
 
-  const orderStatus = "Placed";
+  const orderStatus = orderData.status || "Placed";
 
   const completeOrder = {
     ...orderData,
@@ -90,7 +90,7 @@ const OrderComfirmation = () => {
 
         <div className="order-id-card">
           <div className="order-id-icon">
-            📄
+            <FaFileInvoice style={{ color: "#159bc5" }} />
           </div>
 
           <div className="order-id-info">

@@ -9,26 +9,28 @@
 /* Header */
 
 .order-header {
-    height: 65px;
+  height: 65px;
   display: flex;
   align-items: center;
-  gap: 80px;
-  justify-content: space-between;
+  gap: 16px;
   padding: 0 20px;
   background: white;
   border-bottom: 1px solid #e6eef1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .order-back{
     font-size: 20px;
-    color: black;
+    color: #164b63;
+    display: flex;
+    align-items: center;
 }
 
 .order-header h2 {
   margin: 0;
-
-  color: black;
-
+  color: #164b63;
   font-size: 20px;
   font-weight: 600;
 }
@@ -111,7 +113,7 @@
 
 .order-card {
   width: 100%;
-
+  margin-top: 14px;
   padding: 16px;
 
   background: #ffffff;
@@ -164,6 +166,55 @@
 
   font-size: 10px;
   font-weight: 600;
+}
+
+.order-status.status-placed {
+  background: #eaf9fc;
+  color: #0A8FDA;
+}
+
+.order-status.status-accepted {
+  background: #dff8fd;
+  color: #087FC8;
+}
+
+.order-status.status-preparing {
+  background: #fff6df;
+  color: #b5740a;
+}
+
+.order-status.status-out-for-delivery {
+  background: #f3ebff;
+  color: #7938b8;
+}
+
+.order-status.status-delivered {
+  background: #e9f8f2;
+  color: #13b783;
+}
+
+.order-status.status-cancelled {
+  background: #fff0f1;
+  color: #e65b63;
+}
+
+.order-cancel-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: #fff0f1;
+  border: 1px solid #ffd6d9;
+  color: #e65b63;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.order-cancel-btn:hover {
+  background: #ffe3e6;
+  border-color: #ffb8bf;
 }
 
 

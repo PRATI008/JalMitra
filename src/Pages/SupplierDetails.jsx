@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaSnowflake, FaTint } from "react-icons/fa";
 import { MdLocationOn } from "react-icons/md";
 import { FiArrowLeft } from "react-icons/fi";
 import { FaMinus, FaPlus } from "react-icons/fa6";
 
 import Swal from "sweetalert2";
+import api from "../services/api";
 
 import "../Pages/CSS/SupplierDetails.css";
 
@@ -52,9 +53,21 @@ const suppliers = [
     },
   ];
 
-  const supplier = suppliers.find(
+  const initialSupplier = suppliers.find(
     (item) => item.id === Number(id)
-  );
+  ) || suppliers[0];
+
+  const [supplier, setSupplier] = useState(initialSupplier);
+
+  useEffect(() => {
+    if (id) {
+      api.getSupplierById(id)
+        .then((data) => {
+          if (data) setSupplier(data);
+        })
+        .catch(() => {});
+    }
+  }, [id]);
 
   // =========================================
   // STATES
@@ -457,8 +470,9 @@ const suppliers = [
             <div className="supplier-big-image">
 
               <img
-                src="/bund.png"
-                alt="Water Supplier"
+                src={supplier.image || "/bund.png"}
+                alt={supplier.name}
+                onError={(e) => { e.target.src = "/bund.png"; }}
               />
 
             </div>
@@ -520,7 +534,7 @@ const suppliers = [
                     setWaterType("Cold")
                   }
                 >
-                  ❄️
+                  <FaSnowflake style={{ color: "#159bc5", fontSize: "18px" }} />
 
                   <span>
                     Cold Water
@@ -546,7 +560,7 @@ const suppliers = [
                     setWaterType("Normal")
                   }
                 >
-                  💧
+                  <FaTint style={{ color: "#159bc5", fontSize: "18px" }} />
 
                   <span>
                     Normal Water

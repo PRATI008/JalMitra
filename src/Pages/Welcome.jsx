@@ -1,9 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "../Pages/Welcome.css";
-import { NavLink } from "react-router-dom";
-import { FaArrowRight } from "react-icons/fa";
+import { NavLink, useNavigate } from "react-router-dom";
+import { FaArrowRight, FaTint } from "react-icons/fa";
 
 const Welcome = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Agar already logged in hai to /home pe bhejo
+    const isLoggedIn = localStorage.getItem("jalmitraLogin") === "true";
+    const hasUser = localStorage.getItem("jalmitraUser");
+    if (isLoggedIn && hasUser) {
+      navigate("/home", { replace: true });
+    }
+  }, [navigate]);
+
   return (
     <div className="welcome-page">
 
@@ -13,12 +24,11 @@ const Welcome = () => {
       {/* Light Overlay */}
       <div className="welcome-overlay"></div>
 
-
       {/* Main Content */}
       <div className="welcome-content">
 
         <div className="welcome-water-icon">
-          💧
+          <FaTint style={{ color: "#159bc5" }} />
         </div>
 
         <p className="welcome-small-text">
@@ -37,7 +47,7 @@ const Welcome = () => {
         </p>
 
         <NavLink
-          to="/home"
+          to="/login"
           className="get-started-btn"
         >
           Get Started

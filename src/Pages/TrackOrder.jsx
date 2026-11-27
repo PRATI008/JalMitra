@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import {
   FiArrowLeft,
@@ -13,8 +13,8 @@ import {
 } from "react-router-dom";
 
 import "./CSS/TrackOrder.css";
-
 import Footer from "../Components/Footer";
+import api from "../services/api";
 
 const TrackOrder = () => {
   const navigate = useNavigate();
@@ -22,8 +22,25 @@ const TrackOrder = () => {
 
   const savedOrder = localStorage.getItem("jalmitraOrder");
 
-  const order = location.state
-    || (savedOrder ? JSON.parse(savedOrder) : null);
+  const [order, setOrder] = useState(
+    location.state || (savedOrder ? JSON.parse(savedOrder) : null)
+  );
+
+  const fetchLatestStatus = () => {
+    if (order?.orderId) {
+      api.getOrderById(order.orderId)
+        .then((latest) => {
+          if (latest) setOrder(latest);
+        })
+        .catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    fetchLatestStatus();
+    const interval = setInterval(fetchLatestStatus, 5000);
+    return () => clearInterval(interval);
+  }, [order?.orderId]);
 
   if (!order) {
     return (
@@ -119,7 +136,7 @@ const TrackOrder = () => {
           <div className="track-supplier">
 
             <h3>
-              {order.supplier.name}
+              {order.supplier?.name || "Water Supplier"}
             </h3>
 
             <p>
@@ -245,19 +262,20 @@ const TrackOrder = () => {
 
             <p>
               <strong>Supplier:</strong>{" "}
-              {order.supplier.name}
+              {order.supplier?.name || "Water Supplier"}
             </p>
 
             <p>
               <strong>Location:</strong>{" "}
-              {order.supplier.location}
+              {order.supplier?.location || "Lucknow"}
             </p>
 
             <p>
               <strong>Delivery Location:</strong>{" "}
               {order.userDetails?.currentLocation ||
                 order.userDetails?.location ||
-                order.userDetails?.address}
+                order.userDetails?.address ||
+                "Customer Delivery Address"}
             </p>
 
           </div>

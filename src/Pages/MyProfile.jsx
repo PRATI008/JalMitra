@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FiArrowLeft } from "react-icons/fi";
 import { FiUser } from "react-icons/fi";
 import { FiMapPin } from "react-icons/fi";
@@ -9,6 +9,8 @@ import { FaHome } from "react-icons/fa";
 import "../Pages/CSS/MyProfile.css";
 import Footer from "../Components/Footer";
 import { NavLink, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import api from "../services/api";
 
 const MyProfile = () => {
     const navigate = useNavigate();
@@ -16,18 +18,37 @@ const MyProfile = () => {
     const isLoggedIn =
         localStorage.getItem("jalmitraLogin") === "true";
 
-    const savedUser =
-        localStorage.getItem("jalmitraUser");
+    const [user, setUser] = useState(() => {
+        const savedUser = localStorage.getItem("jalmitraUser");
+        return isLoggedIn && savedUser ? JSON.parse(savedUser) : null;
+    });
 
-    const user =
-        isLoggedIn && savedUser
-            ? JSON.parse(savedUser)
-            : null;
+    useEffect(() => {
+        if (isLoggedIn && user?.mobile) {
+            api.getProfile(user.mobile)
+                .then((profile) => {
+                    if (profile) {
+                        setUser(profile);
+                        localStorage.setItem("jalmitraUser", JSON.stringify(profile));
+                    }
+                })
+                .catch(() => {});
+        }
+    }, [isLoggedIn, user?.mobile]);
 
     const handleLogout = () => {
         localStorage.removeItem("jalmitraLogin");
-        alert("Logout successful");
-        navigate("/home");
+        localStorage.removeItem("jalmitraUser");
+        Swal.fire({
+            icon: "success",
+            title: "Logged Out",
+            text: "You have been logged out successfully.",
+            confirmButtonColor: "#159bc5",
+            timer: 1500,
+            showConfirmButton: false
+        }).then(() => {
+            navigate("/login", { replace: true });
+        });
     };
 
     return (
@@ -36,7 +57,7 @@ const MyProfile = () => {
                 <div className="profile-container">
 
                     <div className="profile-header">
-                        <NavLink to="/order">
+                        <NavLink to="/home">
                             <FiArrowLeft className="back-icon" />
                         </NavLink>
                         <h2>My Profile</h2>
@@ -153,16 +174,19 @@ const MyProfile = () => {
                             <FiChevronRight className="chevron" />
                         </NavLink>
 
-                        <div className="profile-menu-item">
+                        <NavLink
+                            to="/customer"
+                            className="profile-menu-item"
+                        >
                             <div className="menu-left">
                                 <div className="menu-icon">
                                     <FiMapPin />
                                 </div>
-                                <span>Addresses</span>
+                                <span>Addresses & Profile</span>
                             </div>
 
                             <FiChevronRight className="chevron" />
-                        </div>
+                        </NavLink>
 
                         {user && (
                             <div

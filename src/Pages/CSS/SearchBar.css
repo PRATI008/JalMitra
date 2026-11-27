@@ -16,10 +16,13 @@
   height: 65px;
   display: flex;
   align-items: center;
-  gap: 80px;
+  gap: 16px;
   padding: 0 18px;
   background: white;
   border-bottom: 1px solid #e6eef1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 
@@ -144,20 +147,22 @@
 
 
 .supplier-image {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   background: #e2f6fb;
-  border-radius: 10px;
+  border-radius: 12px;
+  overflow: hidden;
   font-size: 30px;
 }
 .supplier-image img{
-  height: 60px;
-  width: 60px;
-
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
 }
 
 

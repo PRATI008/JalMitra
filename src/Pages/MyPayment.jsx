@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { FiArrowLeft } from "react-icons/fi";
-import { FaMoneyBillWave } from "react-icons/fa";
-import { FaCreditCard } from "react-icons/fa6";
+import { FaMoneyBillWave, FaSnowflake, FaTint, FaCalendarAlt, FaClock, FaCheckCircle, FaRegCircle } from "react-icons/fa";
+import { FaCreditCard, FaTruck } from "react-icons/fa6";
 
 import Swal from "sweetalert2";
+import api from "../services/api";
 
 import "../Pages/CSS/MyPayment.css";
 
@@ -21,6 +22,8 @@ const MyPayment = () => {
 
   // Payment Method
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [upiId, setUpiId] = useState("");
+  const [placing, setPlacing] = useState(false);
 
 
   // ==========================================
@@ -71,166 +74,91 @@ const MyPayment = () => {
   // ORDER PLACE FUNCTION
   // ==========================================
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
+    if (placing) return;
 
-
-    // ========================================
-    // NEW ORDER OBJECT
-    // ========================================
-
-    const newOrder = {
-
-      // Unique Order ID
-      orderId:
-        `JM${Date.now().toString().slice(-8)}`,
-
-
-      // Supplier
-      supplier,
-
-
-      // Water Type
-      waterType,
-
-
-      // Quantity
-      quantity,
-
-
-      // Total Price
-      totalPrice,
-
-
-      // Customer Details
-      userDetails,
-
-
-      // Payment Method
-      paymentMethod,
-
-
-      // ======================================
-      // PRE BOOKING DATA
-      // ======================================
-
-      deliveryType:
-        deliveryType || "now",
-
-
-      bookingDate:
-        deliveryType === "prebook"
-          ? bookingDate
-          : null,
-
-
-      bookingTime:
-        deliveryType === "prebook"
-          ? bookingTime
-          : null,
-
-
-      // ======================================
-      // ORDER STATUS
-      // ======================================
-
-      status: "Placed",
-
-
-      // Order Date
-      orderDate:
-        new Date().toLocaleDateString("en-IN"),
-
-
-      // Order Time
-      orderTime:
-        new Date().toLocaleTimeString(
-          "en-IN",
-          {
-            hour: "2-digit",
-            minute: "2-digit"
-          }
-        )
-
-    };
-
-
-    // ==========================================
-    // SAVE ORDER IN LOCAL STORAGE
-    // ==========================================
-
-    localStorage.setItem(
-      "jalmitraOrder",
-      JSON.stringify(newOrder)
-    );
-
-
-    // ==========================================
-    // SAVE USER DETAILS
-    // ==========================================
-
-    if (userDetails) {
-
-      localStorage.setItem(
-        "jalmitraUser",
-        JSON.stringify(userDetails)
-      );
-
+    if (paymentMethod === "online" && !upiId.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Enter UPI ID",
+        text: "Please enter your UPI ID (e.g. name@upi) to complete online payment.",
+        confirmButtonColor: "#159bc5"
+      });
+      return;
     }
 
+    setPlacing(true);
 
-    // ==========================================
-    // SUCCESS POPUP
-    // ==========================================
+    const newOrderPayload = {
+      supplier,
+      waterType,
+      quantity,
+      totalPrice,
+      userDetails,
+      paymentMethod,
+      paymentStatus: paymentMethod === "online" ? "Paid" : "Pending",
+      upiId: paymentMethod === "online" ? upiId.trim() : null,
+      deliveryType: deliveryType || "now",
+      bookingDate: deliveryType === "prebook" ? bookingDate : null,
+      bookingTime: deliveryType === "prebook" ? bookingTime : null,
+      status: "Placed",
+      orderDate: new Date().toLocaleDateString("en-IN"),
+      orderTime: new Date().toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    };
+
+    let placedOrder = null;
+    try {
+      placedOrder = await api.createOrder(newOrderPayload);
+    } catch (err) {
+      console.log("Backend order sync failed:", err);
+      placedOrder = {
+        ...newOrderPayload,
+        orderId: `JM${Date.now().toString().slice(-8)}`
+      };
+    }
+
+    localStorage.setItem("jalmitraOrder", JSON.stringify(placedOrder));
+
+    if (userDetails) {
+      try {
+        const prevUser = JSON.parse(localStorage.getItem("jalmitraUser") || "{}");
+        localStorage.setItem("jalmitraUser", JSON.stringify({ ...prevUser, ...userDetails }));
+      } catch (e) {
+        localStorage.setItem("jalmitraUser", JSON.stringify(userDetails));
+      }
+    }
+
+    setPlacing(false);
 
     Swal.fire({
-
       icon: "success",
-
       title:
         deliveryType === "prebook"
           ? "Pre-Booking Successful!"
-          : "Order Placed!",
-
+          : paymentMethod === "online"
+            ? "Payment & Order Confirmed!"
+            : "Order Placed!",
       text:
         deliveryType === "prebook"
           ? `Your water delivery is booked for ${bookingDate} at ${bookingTime}.`
-          : "Your water order has been placed successfully.",
-
+          : `Order #${placedOrder.orderId} has been placed successfully.`,
       confirmButtonText: "OK",
-
       confirmButtonColor: "#159bc5",
-
       width: "340px",
-
       customClass: {
-
         popup: "jalmitra-alert",
-
         title: "jalmitra-alert-title",
-
         htmlContainer: "jalmitra-alert-text",
-
-        confirmButton:
-          "jalmitra-alert-button"
-
+        confirmButton: "jalmitra-alert-button"
       }
-
-    }).then((result) => {
-
-
-      if (result.isConfirmed) {
-
-        navigate(
-          "/order-comfirmation",
-          {
-            state: newOrder
-          }
-        );
-
-      }
-
+    }).then(() => {
+      navigate("/order-comfirmation", {
+        state: placedOrder
+      });
     });
-
   };
 
 
@@ -307,11 +235,11 @@ const MyPayment = () => {
                 Water Type
               </span>
 
-              <strong>
+              <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
 
                 {waterType === "Cold"
-                  ? "❄️ Cold Water"
-                  : "💧 Normal Water"}
+                  ? <><FaSnowflake style={{ color: "#159bc5" }} /> Cold Water</>
+                  : <><FaTint style={{ color: "#159bc5" }} /> Normal Water</>}
 
               </strong>
 
@@ -361,11 +289,11 @@ const MyPayment = () => {
                 Delivery Type
               </span>
 
-              <strong>
+              <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
 
                 {deliveryType === "prebook"
-                  ? "📅 Pre-Booked"
-                  : "🚚 Deliver Now"}
+                  ? <><FaCalendarAlt style={{ color: "#159bc5" }} /> Pre-Booked</>
+                  : <><FaTruck style={{ color: "#159bc5" }} /> Deliver Now</>}
 
               </strong>
 
@@ -387,8 +315,8 @@ const MyPayment = () => {
                     Delivery Date
                   </span>
 
-                  <strong>
-                    📅 {bookingDate}
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <FaCalendarAlt style={{ color: "#159bc5" }} /> {bookingDate}
                   </strong>
 
                 </div>
@@ -401,8 +329,8 @@ const MyPayment = () => {
                     Delivery Time
                   </span>
 
-                  <strong>
-                    ⏰ {bookingTime}
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <FaClock style={{ color: "#159bc5" }} /> {bookingTime}
                   </strong>
 
                 </div>
@@ -568,8 +496,8 @@ const MyPayment = () => {
             <div className="payment-radio">
 
               {paymentMethod === "cod"
-                ? "●"
-                : "○"}
+                ? <FaCheckCircle style={{ color: "#159bc5" }} />
+                : <FaRegCircle style={{ color: "#9aabb1" }} />}
 
             </div>
 
@@ -620,12 +548,27 @@ const MyPayment = () => {
             <div className="payment-radio">
 
               {paymentMethod === "online"
-                ? "●"
-                : "○"}
+                ? <FaCheckCircle style={{ color: "#159bc5" }} />
+                : <FaRegCircle style={{ color: "#9aabb1" }} />}
 
             </div>
 
           </button>
+
+          {paymentMethod === "online" && (
+            <div style={{ marginTop: "12px", padding: "12px", background: "#f4fafd", borderRadius: "10px", border: "1px solid #d4ecf5" }}>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#164b63", marginBottom: "6px" }}>
+                Enter UPI ID (GPay / PhonePe / Paytm) *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. rahul@okaxis"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cce3ec", outline: "none", fontSize: "13px" }}
+              />
+            </div>
+          )}
 
         </div>
 
@@ -653,19 +596,18 @@ const MyPayment = () => {
 
 
           <button
-
             type="button"
-
             className="order-now-btn"
-
             onClick={handleOrder}
-
+            disabled={placing}
           >
-
-            {deliveryType === "prebook"
-              ? "Pre-Book Order"
-              : "Order Now"}
-
+            {placing
+              ? "Processing..."
+              : deliveryType === "prebook"
+                ? "Pre-Book Order"
+                : paymentMethod === "online"
+                  ? `Pay ₹${totalPrice} & Order`
+                  : "Order Now"}
           </button>
 
 
