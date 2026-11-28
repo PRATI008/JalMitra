@@ -1,4 +1,3 @@
-
 workflows:
   react-android:
     name: React Vite Android APK
