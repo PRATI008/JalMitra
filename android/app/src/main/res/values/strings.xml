@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JalMitra</string>
+    <string name="title_activity_main">JalMitra</string>
+    <string name="package_name">com.jalmitra.app</string>
+    <string name="custom_url_scheme">com.jalmitra.app</string>
+</resources>
