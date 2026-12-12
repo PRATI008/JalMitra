@@ -1,7 +1,11 @@
 // JalMitra Frontend API Service
 // Connects to Express Backend with automatic fallback to localStorage / mock defaults
 
-const API_BASE_URL = 'https://jalmitra-backend-h0ky.onrender.com/api';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? 'http://localhost:5000/api'
+    : 'https://jalmitra-backend-h0ky.onrender.com/api');
 
 const DEFAULT_SUPPLIERS = [
   {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaStar, FaCheckCircle } from "react-icons/fa";
 import "../Components/CSS/Review.css";
 import api from "../services/api";
 
@@ -112,8 +113,10 @@ function Reviews() {
               {review.name}
             </h3>
 
-            <div className="stars">
-              {"★".repeat(review.rating)}
+            <div className="stars" style={{ display: "inline-flex", gap: "3px" }}>
+              {Array.from({ length: review.rating }).map((_, i) => (
+                <FaStar key={i} />
+              ))}
             </div>
 
           </div>
@@ -126,8 +129,8 @@ function Reviews() {
         </p>
 
 
-        <div className="verified-review">
-          ✓ Verified Customer
+        <div className="verified-review" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+          <FaCheckCircle /> Verified Customer
         </div>
 
       </div>

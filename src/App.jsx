@@ -13,7 +13,7 @@ import CustomerDetails from './Pages/CustomerDetails'
 import MyPayment from './Pages/MyPayment'
 import OrderComfirmation from './Pages/OrderComfirmation'
 import Login from './Pages/Login'
-import ProtectedRoute from './components/ProtectedRoute'
+import ProtectedRoute from './Components/ProtectedRoute'
 
 const App = () => {
   return (

@@ -75,7 +75,7 @@ const Login = () => {
 
         Swal.fire({
           icon: "success",
-          title: isNewUser ? "Account Created! 🎉" : "Welcome Back! 👋",
+          title: isNewUser ? "Account Created!" : "Welcome Back!",
           text: `Hello, ${user.name || "Customer"}! Order fresh water now.`,
           confirmButtonColor: "#0A8FDA",
           timer: 1800,
@@ -115,7 +115,7 @@ const Login = () => {
         const returnTo = location.state?.returnTo;
         Swal.fire({
           icon: "success",
-          title: "Welcome to JalMitra! 💧",
+          title: "Welcome to JalMitra!",
           text: `Hello, ${newUser.name}!`,
           confirmButtonColor: "#0A8FDA",
           timer: 1600,

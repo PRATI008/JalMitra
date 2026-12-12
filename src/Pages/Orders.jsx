@@ -251,9 +251,9 @@ const Order = () => {
 
               ) : (
 
-                <strong className="now-badge">
+                <strong className="now-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
 
-                  🚚 Deliver Now
+                  <FaTruck /> Deliver Now
 
                 </strong>
 

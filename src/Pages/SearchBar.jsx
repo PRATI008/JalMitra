@@ -147,7 +147,7 @@ const SearchBar = () => {
         <div className="search-supplier-list">
           {filteredSuppliers.length === 0 ? (
             <div className="empty-result">
-              <div>💧</div>
+              <div><FaTint style={{ fontSize: "34px", color: "#159bc5" }} /></div>
               <h3>No Supplier Found</h3>
               <p>Try another area or water type.</p>
             </div>

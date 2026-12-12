@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { FaStar, FaSnowflake, FaTint } from "react-icons/fa";
+import { FaStar, FaSnowflake, FaTint, FaTruck, FaCalendarAlt, FaCheckCircle, FaMapMarkerAlt } from "react-icons/fa";
 import { MdLocationOn } from "react-icons/md";
 import { FiArrowLeft } from "react-icons/fi";
 import { FaMinus, FaPlus } from "react-icons/fa6";
@@ -750,7 +750,7 @@ const suppliers = [
               >
 
                 <span className="delivery-type-icon">
-                  🚚
+                  <FaTruck style={{ color: "#159bc5" }} />
                 </span>
 
                 <span className="delivery-type-info">
@@ -783,7 +783,7 @@ const suppliers = [
               >
 
                 <span className="delivery-type-icon">
-                  📅
+                  <FaCalendarAlt style={{ color: "#159bc5" }} />
                 </span>
 
                 <span className="delivery-type-info">
@@ -874,8 +874,8 @@ const suppliers = [
                   Existing Address
                 </h3>
 
-                <span>
-                  ✓ Saved
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <FaCheckCircle /> Saved
                 </span>
 
               </div>
@@ -1150,7 +1150,7 @@ const suppliers = [
                   );
                 }}
               >
-                📍 Use Current Location
+                <FaMapMarkerAlt style={{ marginRight: "6px" }} /> Use Current Location
               </button>
 
 
