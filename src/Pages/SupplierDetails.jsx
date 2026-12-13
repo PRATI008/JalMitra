@@ -6,8 +6,10 @@ import { MdLocationOn } from "react-icons/md";
 import { FiArrowLeft } from "react-icons/fi";
 import { FaMinus, FaPlus } from "react-icons/fa6";
 
-import Swal from "sweetalert2";
 import api from "../services/api";
+import Skeleton from "../Components/Skeleton";
+import { detectLocation } from "../utils/location";
+import { showSuccess, showError, showWarning } from "../utils/notify";
 
 import "../Pages/CSS/SupplierDetails.css";
 
@@ -59,13 +61,20 @@ const suppliers = [
 
   const [supplier, setSupplier] = useState(initialSupplier);
 
+  const [loading, setLoading] = useState(true);
+  const [locating, setLocating] = useState(false);
+
   useEffect(() => {
     if (id) {
       api.getSupplierById(id)
         .then((data) => {
-          if (data) setSupplier(data);
+          if (data) {
+            setSupplier(data);
+            setWaterType(data.water === "Normal" ? "Normal" : "Cold");
+          }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setLoading(false));
     }
   }, [id]);
 
@@ -123,6 +132,7 @@ const suppliers = [
         address: user.address || "",
         location: user.location || "",
         currentLocation: user.currentLocation || "",
+        coords: user.coords || "",
       };
 
       setSavedUser(userData);
@@ -136,6 +146,14 @@ const suppliers = [
   // =========================================
   // SUPPLIER NOT FOUND
   // =========================================
+
+  if (loading) {
+    return (
+      <div className="supplier-details-page">
+        <Skeleton count={5} />
+      </div>
+    );
+  }
 
   if (!supplier) {
     return (
@@ -181,7 +199,28 @@ const suppliers = [
     setUserDetails((prev) => ({
       ...prev,
       [name]: value,
+      // typed address replaces the GPS point
+      ...(name === "location" || name === "address" ? { coords: "" } : {}),
     }));
+  };
+
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    try {
+      const found = await detectLocation();
+      setUserDetails((prev) => ({
+        ...prev,
+        location: found.area,
+        address: found.address,
+        currentLocation: found.address,
+        coords: found.coords,
+      }));
+      showSuccess(`Delivering to ${found.area}`);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setLocating(false);
+    }
   };
 
   // =========================================
@@ -241,12 +280,7 @@ const suppliers = [
     // =======================================
 
     if (!userDetails.name.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Name Required",
-        text: "Please enter your name.",
-        confirmButtonColor: "#159bc5",
-      });
+      showWarning("Please enter your name.");
 
       return;
     }
@@ -256,12 +290,7 @@ const suppliers = [
     // =======================================
 
     if (!/^[6-9][0-9]{9}$/.test(mobileNumber)) {
-      Swal.fire({
-        icon: "warning",
-        title: "Invalid Mobile Number",
-        text: "Please enter a valid 10 digit mobile number.",
-        confirmButtonColor: "#159bc5",
-      });
+      showWarning("Please enter a valid 10 digit mobile number.");
 
       return;
     }
@@ -271,12 +300,7 @@ const suppliers = [
     // =======================================
 
     if (!userDetails.address.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Address Required",
-        text: "Please enter your delivery address.",
-        confirmButtonColor: "#159bc5",
-      });
+      showWarning("Please enter your delivery address.");
 
       return;
     }
@@ -286,12 +310,7 @@ const suppliers = [
     // =======================================
 
     if (!userDetails.location.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Location Required",
-        text: "Please enter your area/location.",
-        confirmButtonColor: "#159bc5",
-      });
+      showWarning("Please enter your area/location.");
 
       return;
     }
@@ -303,36 +322,21 @@ const suppliers = [
     if (deliveryType === "prebook") {
       // Date required
       if (!bookingDate) {
-        Swal.fire({
-          icon: "warning",
-          title: "Select Date",
-          text: "Please select your delivery date.",
-          confirmButtonColor: "#159bc5",
-        });
+        showWarning("Please select your delivery date.");
 
         return;
       }
 
       // Date cannot be before today
       if (bookingDate < today) {
-        Swal.fire({
-          icon: "warning",
-          title: "Invalid Date",
-          text: "Please select today or a future date.",
-          confirmButtonColor: "#159bc5",
-        });
+        showWarning("Please select today or a future date.");
 
         return;
       }
 
       // Time required
       if (!bookingTime) {
-        Swal.fire({
-          icon: "warning",
-          title: "Select Time",
-          text: "Please select your delivery time.",
-          confirmButtonColor: "#159bc5",
-        });
+        showWarning("Please select your delivery time.");
 
         return;
       }
@@ -352,12 +356,7 @@ const suppliers = [
         const currentTime = `${currentHours}:${currentMinutes}`;
 
         if (bookingTime <= currentTime) {
-          Swal.fire({
-            icon: "warning",
-            title: "Invalid Time",
-            text: "Please select a future delivery time.",
-            confirmButtonColor: "#159bc5",
-          });
+          showWarning("Please select a future delivery time.");
 
           return;
         }
@@ -379,6 +378,8 @@ const suppliers = [
 
       currentLocation:
         userDetails.currentLocation || "",
+
+      coords: userDetails.coords || "",
     };
 
     // =======================================
@@ -1007,150 +1008,10 @@ const suppliers = [
               <button
                 type="button"
                 className="location-btn"
-                onClick={() => {
-
-                  if (!navigator.geolocation) {
-
-                    Swal.fire({
-                      icon: "error",
-                      title: "Not Supported",
-                      text:
-                        "Geolocation is not supported by your browser.",
-                      confirmButtonColor:
-                        "#159bc5",
-                    });
-
-                    return;
-                  }
-
-                  Swal.fire({
-                    title:
-                      "Getting Location...",
-                    text:
-                      "Please wait",
-                    allowOutsideClick:
-                      false,
-                    didOpen: () => {
-                      Swal.showLoading();
-                    },
-                  });
-
-                  navigator.geolocation.getCurrentPosition(
-
-                    async (position) => {
-
-                      const latitude =
-                        position.coords.latitude;
-
-                      const longitude =
-                        position.coords.longitude;
-
-                      try {
-
-                        const response =
-                          await fetch(
-                            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
-                          );
-
-                        const data =
-                          await response.json();
-
-                        const address =
-                          data.address || {};
-
-                        const readableAddress = [
-
-                          address.suburb ||
-                          address.neighbourhood ||
-                          address.city_district,
-
-                          address.city ||
-                          address.town,
-
-                          address.state,
-
-                        ]
-                          .filter(Boolean)
-                          .join(", ") ||
-                          data.display_name ||
-                          "Current Location";
-
-                        setUserDetails(
-                          (prev) => ({
-                            ...prev,
-                            currentLocation:
-                              readableAddress,
-                          })
-                        );
-
-                        Swal.fire({
-                          icon: "success",
-                          title:
-                            "Location Detected",
-                          text:
-                            readableAddress,
-                          confirmButtonText:
-                            "OK",
-                          confirmButtonColor:
-                            "#159bc5",
-                        });
-
-                      } catch (error) {
-
-                        const currentLocation =
-                          `${latitude.toFixed(
-                            6
-                          )}, ${longitude.toFixed(
-                            6
-                          )}`;
-
-                        setUserDetails(
-                          (prev) => ({
-                            ...prev,
-                            currentLocation,
-                          })
-                        );
-
-                        Swal.fire({
-                          icon: "warning",
-                          title:
-                            "Location Found",
-                          text:
-                            "Address could not be loaded.",
-                          confirmButtonText:
-                            "OK",
-                          confirmButtonColor:
-                            "#159bc5",
-                        });
-                      }
-                    },
-
-                    () => {
-
-                      Swal.fire({
-                        icon: "error",
-                        title:
-                          "Location Error",
-                        text:
-                          "Unable to get your current location.",
-                        confirmButtonColor:
-                          "#159bc5",
-                      });
-
-                    },
-
-                    {
-                      enableHighAccuracy:
-                        true,
-                      timeout:
-                        10000,
-                      maximumAge:
-                        0,
-                    }
-                  );
-                }}
+                onClick={useCurrentLocation}
+                disabled={locating}
               >
-                <FaMapMarkerAlt style={{ marginRight: "6px" }} /> Use Current Location
+                <FaMapMarkerAlt style={{ marginRight: "6px" }} /> {locating ? "Fetching location..." : "Use Current Location"}
               </button>
 
 

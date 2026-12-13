@@ -3,7 +3,7 @@ import { useNavigate, NavLink } from "react-router-dom";
 import { FaBoxOpen, FaTruck } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { MdLocationOn } from "react-icons/md";
-import Swal from "sweetalert2";
+import { confirmAction, showError, showSuccess } from "../utils/notify";
 import "./CSS/Orders.css";
 import Footer from "../Components/Footer";
 import api from "../services/api";
@@ -26,10 +26,10 @@ const Order = () => {
   useEffect(() => {
     let active = true;
     const user = JSON.parse(localStorage.getItem("jalmitraUser") || "{}");
-    const params = user.mobile ? { mobile: user.mobile } : {};
-    api.getOrders(params)
+    if (!user.mobile) return;
+    api.getOrders(user.mobile)
       .then((data) => {
-        if (active && Array.isArray(data) && data.length > 0) {
+        if (active && Array.isArray(data)) {
           setOrders(data);
         }
       })
@@ -38,35 +38,15 @@ const Order = () => {
   }, []);
 
   const handleCancelOrder = async (orderId) => {
-    const result = await Swal.fire({
-      title: "Cancel Order?",
-      text: "Are you sure you want to cancel this water order?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#e65b63",
-      cancelButtonColor: "#71869A",
-      confirmButtonText: "Yes, Cancel Order"
-    });
+    const result = await confirmAction("Cancel Order?", "Are you sure you want to cancel this water order?", "Yes, Cancel Order");
 
     if (result.isConfirmed) {
       try {
         await api.cancelOrder(orderId, "Cancelled by customer");
         setOrders(prev => prev.map(o => o.orderId === orderId ? { ...o, status: "Cancelled" } : o));
-        Swal.fire({
-          icon: "success",
-          title: "Order Cancelled",
-          text: "Your order has been cancelled.",
-          confirmButtonColor: "#159bc5",
-          timer: 1500,
-          showConfirmButton: false
-        });
+        showSuccess("Your order has been cancelled.");
       } catch (err) {
-        Swal.fire({
-          icon: "error",
-          title: "Cancel Failed",
-          text: err.message || "Failed to cancel order",
-          confirmButtonColor: "#159bc5"
-        });
+        showError(err.message || "Failed to cancel order");
       }
     }
   };

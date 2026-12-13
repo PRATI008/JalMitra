@@ -1032,3 +1032,87 @@ box-shadow: 0px 0px 8px rgb(105, 127, 127);
   }
 
 }
+
+/* Water cards: same width as the other cards */
+.type-of-order-cards {
+  max-width: 1000px;
+}
+
+/* Location */
+.location-section {
+  flex-wrap: wrap;
+}
+.use-location-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #159bc5;
+  border-radius: 10px;
+  background: #eefafd;
+  color: #0b7fa3;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nearby-box {
+  width: 100%;
+  margin-top: 14px;
+  text-align: left;
+}
+.delivering-to {
+  font-size: 12px;
+  color: #536a74;
+  margin-bottom: 12px;
+}
+.nearby-box h4 {
+  color: #164b63;
+  margin-bottom: 8px;
+}
+.nearby-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #e5eef1;
+  text-decoration: none;
+  color: #244b59;
+  font-size: 14px;
+}
+.nearby-item small {
+  display: block;
+  color: #71858d;
+}
+.nearby-item b {
+  white-space: nowrap;
+  color: #0b85ab;
+}
+
+/* Phone: hero fits its content, no big gap above and below */
+@media (max-width: 768px) {
+  .hero {
+    height: auto;
+    min-height: 0;
+  }
+  .hero-content {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    animation: none;
+    margin: 0 auto;
+    padding: 28px 0;
+  }
+  .hero-features {
+    margin-top: 22px;
+  }
+  .hero-content p {
+    margin-bottom: 22px;
+  }
+  .tag {
+    margin-bottom: 14px;
+  }
+}

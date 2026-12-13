@@ -3,8 +3,9 @@ import "../Pages/CSS/CustomerDetails.css";
 import { FiArrowLeft } from "react-icons/fi";
 import { MdMyLocation, MdSave } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import { showError, showSuccess, showWarning } from "../utils/notify";
 import api from "../services/api";
+import { detectLocation } from "../utils/location";
 
 const CustomerDetails = () => {
   const navigate = useNavigate();
@@ -27,50 +28,21 @@ const CustomerDetails = () => {
     }
   }, []);
 
-  const getCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      Swal.fire({
-        icon: "warning",
-        title: "Geolocation Unsupported",
-        text: "Location services are not supported by this browser.",
-        confirmButtonColor: "#159bc5"
-      });
-      return;
+  const getCurrentLocation = async () => {
+    try {
+      const found = await detectLocation();
+      setLocation(found.area);
+      setAddress(found.address);
+      showSuccess(`Location captured: ${found.area}`);
+    } catch (err) {
+      showError(err.message);
     }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const locStr = `Lat ${position.coords.latitude.toFixed(4)}, Lng ${position.coords.longitude.toFixed(4)}`;
-        setLocation(locStr);
-        Swal.fire({
-          icon: "success",
-          title: "Location Captured",
-          text: locStr,
-          confirmButtonColor: "#159bc5",
-          timer: 1500,
-          showConfirmButton: false
-        });
-      },
-      (error) => {
-        Swal.fire({
-          icon: "error",
-          title: "Location Permission",
-          text: error.message || "Please allow location permission in your browser.",
-          confirmButtonColor: "#159bc5"
-        });
-      }
-    );
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!name.trim() || !mobile.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Required Fields",
-        text: "Please enter your Name and Mobile Number.",
-        confirmButtonColor: "#159bc5"
-      });
+      showWarning("Please enter your Name and Mobile Number.");
       return;
     }
 
@@ -87,23 +59,10 @@ const CustomerDetails = () => {
       localStorage.setItem("jalmitraUser", JSON.stringify(updatedUser));
       localStorage.setItem("jalmitraLogin", "true");
 
-      Swal.fire({
-        icon: "success",
-        title: "Details Saved",
-        text: "Your profile information has been updated successfully.",
-        confirmButtonColor: "#159bc5",
-        timer: 1600,
-        showConfirmButton: false
-      }).then(() => {
-        navigate("/my-profile");
-      });
+      showSuccess("Your profile information has been updated successfully.");
+      navigate("/my-profile");
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Save Failed",
-        text: err.message || "Failed to save details.",
-        confirmButtonColor: "#159bc5"
-      });
+      showError(err.message || "Failed to save details.");
     } finally {
       setSaving(false);
     }

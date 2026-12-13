@@ -20,12 +20,18 @@ const Welcome = () => {
       <div className="welcome-bg-orb orb-bottom" />
 
       <div className="welcome-content">
-        <div className="welcome-card">
+        <div className="welcome-screen">
           <div className="welcome-brand">
             <div className="welcome-water-icon">
               <FaTint />
             </div>
             <span className="welcome-brand-name">JalMitra</span>
+          </div>
+
+          <div className="welcome-hero" aria-hidden="true">
+            <div className="welcome-hero-drop">
+              <FaTint />
+            </div>
           </div>
 
           <p className="welcome-small-text">PURE WATER AT YOUR DOORSTEP</p>
@@ -46,17 +52,19 @@ const Welcome = () => {
             <span><FaShieldAlt /> Verified Quality</span>
           </div>
 
-          <NavLink to="/login" className="get-started-btn">
-            <span>Get Started</span>
-            <FaArrowRight className="back-icon" />
-          </NavLink>
+          <div className="welcome-footer">
+            <NavLink to="/login" className="get-started-btn">
+              <span>Get Started</span>
+              <FaArrowRight className="back-icon" />
+            </NavLink>
 
-          <div className="welcome-bottom-text">
-            <span>Clean Water</span>
-            <i>•</i>
-            <span>Healthy Life</span>
-            <i>•</i>
-            <span>Better Tomorrow</span>
+            <div className="welcome-bottom-text">
+              <span>Clean Water</span>
+              <i>•</i>
+              <span>Healthy Life</span>
+              <i>•</i>
+              <span>Better Tomorrow</span>
+            </div>
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { FiArrowLeft } from "react-icons/fi";
 import { FaMoneyBillWave, FaSnowflake, FaTint, FaCalendarAlt, FaClock, FaCheckCircle, FaRegCircle } from "react-icons/fa";
 import { FaCreditCard, FaTruck } from "react-icons/fa6";
 
-import Swal from "sweetalert2";
+import { showSuccess, showWarning } from "../utils/notify";
 import api from "../services/api";
 
 import "../Pages/CSS/MyPayment.css";
@@ -78,12 +78,7 @@ const MyPayment = () => {
     if (placing) return;
 
     if (paymentMethod === "online" && !upiId.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Enter UPI ID",
-        text: "Please enter your UPI ID (e.g. name@upi) to complete online payment.",
-        confirmButtonColor: "#159bc5"
-      });
+      showWarning("Please enter your UPI ID (e.g. name@upi) to complete online payment.");
       return;
     }
 
@@ -133,32 +128,10 @@ const MyPayment = () => {
 
     setPlacing(false);
 
-    Swal.fire({
-      icon: "success",
-      title:
-        deliveryType === "prebook"
-          ? "Pre-Booking Successful!"
-          : paymentMethod === "online"
-            ? "Payment & Order Confirmed!"
-            : "Order Placed!",
-      text:
-        deliveryType === "prebook"
-          ? `Your water delivery is booked for ${bookingDate} at ${bookingTime}.`
-          : `Order #${placedOrder.orderId} has been placed successfully.`,
-      confirmButtonText: "OK",
-      confirmButtonColor: "#159bc5",
-      width: "340px",
-      customClass: {
-        popup: "jalmitra-alert",
-        title: "jalmitra-alert-title",
-        htmlContainer: "jalmitra-alert-text",
-        confirmButton: "jalmitra-alert-button"
-      }
-    }).then(() => {
+    showSuccess(deliveryType === "prebook" ? `Your water delivery is booked for ${bookingDate} at ${bookingTime}.` : `Order #${placedOrder.orderId} has been placed successfully.`);
       navigate("/order-comfirmation", {
         state: placedOrder
       });
-    });
   };
 
 

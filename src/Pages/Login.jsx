@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaTint } from "react-icons/fa";
-import Swal from "sweetalert2";
+import { showError, showSuccess, showWarning } from "../utils/notify";
 import api from "../services/api";
 import "./CSS/Login.css";
 
@@ -28,108 +28,45 @@ const Login = () => {
     e.preventDefault();
 
     if (!mobile || mobile.trim().length !== 10) {
-      Swal.fire({
-        icon: "warning",
-        title: "Invalid Mobile",
-        text: "Please enter a valid 10-digit mobile number.",
-        confirmButtonColor: "#0A8FDA"
-      });
+      showWarning("Please enter a valid 10-digit mobile number.");
       return;
     }
 
     if (isNewUser && !name.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Name Required",
-        text: "Please enter your name to sign up.",
-        confirmButtonColor: "#0A8FDA"
-      });
+      showWarning("Please enter your name to sign up.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const payload = { mobile: mobile.trim() };
-      if (name.trim()) payload.name = name.trim();
-
-      const res = await api.login(payload);
-
-      // Backend returns { success, data: user, message }
-      const user = res?.data || res?.user || res;
-      if (user && (user.mobile || user.name)) {
-        localStorage.setItem("jalmitraUser", JSON.stringify(user));
-        localStorage.setItem("jalmitraLogin", "true");
-
-        const orderData = location.state?.orderData;
-        const returnTo = location.state?.returnTo;
-
-        if (returnTo && returnTo !== "/login") {
-          if (orderData) {
-            navigate(returnTo, { state: orderData, replace: true });
-          } else {
-            navigate(returnTo, { replace: true });
-          }
-          return;
-        }
-
-        Swal.fire({
-          icon: "success",
-          title: isNewUser ? "Account Created!" : "Welcome Back!",
-          text: `Hello, ${user.name || "Customer"}! Order fresh water now.`,
-          confirmButtonColor: "#0A8FDA",
-          timer: 1800,
-          showConfirmButton: false
-        }).then(() => navigate("/home", { replace: true }));
-        return;
-      }
-
-      throw new Error("Login failed. Please try again.");
-    } catch (err) {
-      // Fallback: check localStorage
-      const savedUser = localStorage.getItem("jalmitraUser");
-      if (savedUser) {
-        const user = JSON.parse(savedUser);
-        if (mobile.trim() === user.mobile) {
-          localStorage.setItem("jalmitraLogin", "true");
-          const returnTo = location.state?.returnTo;
-          if (returnTo && returnTo !== "/login") {
-            navigate(returnTo, { replace: true });
-            return;
-          }
-          navigate("/home", { replace: true });
-          return;
-        }
-      }
-
-      // If backend down, create local user
-      if (isNewUser || !savedUser) {
-        const newUser = {
-          mobile: mobile.trim(),
-          name: name.trim() || `Customer ${mobile.trim().slice(-4)}`,
-          address: "",
-          location: "Lucknow"
-        };
-        localStorage.setItem("jalmitraUser", JSON.stringify(newUser));
-        localStorage.setItem("jalmitraLogin", "true");
-        const returnTo = location.state?.returnTo;
-        Swal.fire({
-          icon: "success",
-          title: "Welcome to JalMitra!",
-          text: `Hello, ${newUser.name}!`,
-          confirmButtonColor: "#0A8FDA",
-          timer: 1600,
-          showConfirmButton: false
-        }).then(() => navigate(returnTo || "/home", { replace: true }));
-        return;
-      }
-
-      Swal.fire({
-        icon: "error",
-        title: "Login Failed",
-        text: err?.message || "Could not log in. Please try again.",
-        confirmButtonColor: "#0A8FDA"
+      const user = await api.login({
+        mobile: mobile.trim(),
+        ...(isNewUser ? { name: name.trim(), isSignup: true } : {}),
       });
+
+      // A different customer on this phone must not see old orders
+      let previous = null;
+      try {
+        previous = localStorage.getItem("jalmitraLastMobile");
+      } catch {
+        // storage unavailable
+      }
+      if (previous !== user.mobile) {
+        ["jalmitraOrder", "jalmitraOrders", "jalmitraLocation"].forEach((key) => localStorage.removeItem(key));
+      }
+      localStorage.setItem("jalmitraLastMobile", user.mobile);
+      localStorage.setItem("jalmitraUser", JSON.stringify(user));
+      localStorage.setItem("jalmitraLogin", "true");
+
+      showSuccess(`Hello, ${user.name || "Customer"}!`);
+      const returnTo = location.state?.returnTo;
+      navigate(returnTo && returnTo !== "/login" ? returnTo : "/home", {
+        replace: true,
+        state: location.state?.orderData,
+      });
+    } catch (err) {
+      showError(err.message);
     } finally {
       setLoading(false);
     }

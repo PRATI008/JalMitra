@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Home.css";
 
 import Header from "../Components/Header";
@@ -11,10 +11,40 @@ import Review from "../Components/Review";
 
 import { NavLink, useNavigate } from "react-router-dom";
 import Footer from "../Components/Footer";
+import Skeleton from "../Components/Skeleton";
+import api from "../services/api";
+import { detectLocation, getSavedLocation, sortByNearest } from "../utils/location";
+import { showSuccess, showError } from "../utils/notify";
 
 const Home = () => {
   const navigate = useNavigate();
   const [searchLocation, setSearchLocation] = useState("");
+
+  const [myLocation, setMyLocation] = useState(getSavedLocation);
+  const [nearby, setNearby] = useState([]);
+  const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    if (!myLocation) return;
+    let active = true;
+    const show = (list) => active && setNearby(sortByNearest(list, myLocation).slice(0, 3));
+    show(api.getCachedSuppliers());
+    api.getSuppliers().then(show);
+    return () => { active = false; };
+  }, [myLocation]);
+
+  const handleCurrentLocation = async () => {
+    setLocating(true);
+    try {
+      const found = await detectLocation();
+      setMyLocation(found);
+      showSuccess(`Delivering to ${found.area}`);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
@@ -128,6 +158,32 @@ const Home = () => {
             <FaArrowRightLong />
           </span>
         </div>
+      
+        <button type="button" className="use-location-btn" onClick={handleCurrentLocation} disabled={locating}>
+          <FaLocationDot /> {locating ? "Fetching location..." : "Use current location"}
+        </button>
+
+        {myLocation && (
+          <div className="nearby-box">
+            <p className="delivering-to">
+              <strong>Delivering to:</strong> {myLocation.address}
+            </p>
+            <h4>Nearest suppliers</h4>
+            {nearby.length === 0 ? (
+              <Skeleton count={3} />
+            ) : (
+              nearby.map((s) => (
+                <NavLink key={s.id} to={`/supplier/${s.id}`} className="nearby-item">
+                  <span>
+                    <strong>{s.name}</strong>
+                    <small>{s.location}</small>
+                  </span>
+                  <b>{s.distance}</b>
+                </NavLink>
+              ))
+            )}
+          </div>
+        )}
       </section>
 
       <section className="why-section">

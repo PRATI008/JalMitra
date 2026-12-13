@@ -9,7 +9,7 @@ import { FaHome } from "react-icons/fa";
 import "../Pages/CSS/MyProfile.css";
 import Footer from "../Components/Footer";
 import { NavLink, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import { showSuccess } from "../utils/notify";
 import api from "../services/api";
 
 const MyProfile = () => {
@@ -39,16 +39,8 @@ const MyProfile = () => {
     const handleLogout = () => {
         localStorage.removeItem("jalmitraLogin");
         localStorage.removeItem("jalmitraUser");
-        Swal.fire({
-            icon: "success",
-            title: "Logged Out",
-            text: "You have been logged out successfully.",
-            confirmButtonColor: "#159bc5",
-            timer: 1500,
-            showConfirmButton: false
-        }).then(() => {
-            navigate("/login", { replace: true });
-        });
+        showSuccess("You have been logged out successfully.");
+      navigate("/login", { replace: true });
     };
 
     return (

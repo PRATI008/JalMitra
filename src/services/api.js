@@ -3,7 +3,8 @@
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+  // The Android app also runs on "localhost", but it must use the live server
+  (typeof window !== 'undefined' && window.location.hostname === 'localhost' && !window.Capacitor?.isNativePlatform?.()
     ? 'http://localhost:5000/api'
     : 'https://jalmitra-backend-h0ky.onrender.com/api');
 
@@ -142,6 +143,9 @@ export const api = {
       const res = await fetch(url.toString());
       if (!res.ok) throw new Error('Failed to fetch suppliers');
       const data = await res.json();
+      if (!params.q && !params.waterType && !params.sort) {
+        localStorage.setItem('jalmitraSuppliers', JSON.stringify(data.data));
+      }
       return data.data;
     } catch (err) {
       console.warn('Backend unavailable, using local supplier data:', err.message);
@@ -156,6 +160,14 @@ export const api = {
       if (params.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
       if (params.sort === 'price_asc') list.sort((a, b) => a.price - b.price);
       return list;
+    }
+  },
+
+  getCachedSuppliers() {
+    try {
+      return JSON.parse(localStorage.getItem('jalmitraSuppliers')) || [];
+    } catch {
+      return [];
     }
   },
 
@@ -302,32 +314,19 @@ export const api = {
 
   // --- AUTH & PROFILE ---
   async login(payload) {
+    let res;
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || 'Login failed');
-      }
-      const data = await res.json();
-      localStorage.setItem('jalmitraLogin', 'true');
-      localStorage.setItem('jalmitraUser', JSON.stringify(data.data));
-      return data.data;
-    } catch (err) {
-      console.warn('Backend login failed, storing locally:', err.message);
-      const user = {
-        mobile: payload.mobile,
-        name: payload.name || `User ${payload.mobile.slice(-4)}`,
-        address: payload.address || '',
-        location: payload.location || 'Lucknow'
-      };
-      localStorage.setItem('jalmitraLogin', 'true');
-      localStorage.setItem('jalmitraUser', JSON.stringify(user));
-      return user;
+    } catch {
+      throw new Error('Cannot reach the server. Please check your internet and try again.');
     }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Login failed');
+    return data.data;
   },
 
   async getProfile(mobile) {
@@ -409,32 +408,26 @@ export const api = {
   // --- NOTIFICATIONS ---
   async getNotifications() {
     try {
-      const res = await fetch(`${API_BASE_URL}/notifications`);
+      const mobile = JSON.parse(localStorage.getItem('jalmitraUser') || '{}').mobile || '';
+      const res = await fetch(`${API_BASE_URL}/notifications?mobile=${mobile}`);
       if (!res.ok) throw new Error('Failed to fetch notifications');
       const data = await res.json();
       return data.data;
-    } catch (err) {
-      return [
-        {
-          id: 1,
-          title: "Fast Water Delivery Available",
-          message: "Suppliers in Lucknow are delivering in 20-30 mins.",
-          time: "Today",
-          isRead: false
-        }
-      ];
+    } catch {
+      return [];
     }
   },
 
   async markAllNotificationsRead() {
     try {
-      const res = await fetch(`${API_BASE_URL}/notifications/mark-all-read`, {
+      const mobile = JSON.parse(localStorage.getItem('jalmitraUser') || '{}').mobile || '';
+      const res = await fetch(`${API_BASE_URL}/notifications/mark-all-read?mobile=${mobile}`, {
         method: 'PATCH'
       });
       if (!res.ok) throw new Error('Failed to mark notifications read');
       const data = await res.json();
       return data.data;
-    } catch (err) {
+    } catch {
       return { success: true };
     }
   },

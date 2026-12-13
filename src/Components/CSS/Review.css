@@ -185,3 +185,25 @@
   }
 
 }
+
+.review-track {
+  display: flex;
+  max-width: 500px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.review-track::-webkit-scrollbar {
+  display: none;
+}
+.review-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding: 0 4px;
+}
+.review-slide .review-card {
+  height: 100%;
+}

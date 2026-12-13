@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaStar, FaCheckCircle } from "react-icons/fa";
 import "../Components/CSS/Review.css";
 import api from "../services/api";
@@ -62,18 +62,32 @@ function Reviews() {
       .catch(() => {});
   }, []);
 
+  const trackRef = useRef(null);
+  const pausedUntil = useRef(0);
+
+  const goTo = (index) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+  };
+
+  const pause = () => {
+    pausedUntil.current = Date.now() + 6000;
+  };
+
+  const handleScroll = () => {
+    const track = trackRef.current;
+    setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+  };
+
+  // Auto slide in a loop, waits while the user is swiping
   useEffect(() => {
-    if (reviewsList.length === 0) return;
     const interval = setInterval(() => {
-      setCurrent((prev) => {
-        return (prev + 1) % reviewsList.length;
-      });
-    }, 3000);
-
+      if (Date.now() < pausedUntil.current) return;
+      goTo((current + 1) % reviewsList.length);
+    }, 3500);
     return () => clearInterval(interval);
-  }, [reviewsList.length]);
-
-  const review = reviewsList[current] || defaultReviews[0];
+  }, [current, reviewsList.length]);
 
   return (
     <section className="reviews-section">
@@ -96,43 +110,57 @@ function Reviews() {
       </div>
 
 
-      <div className="review-card">
+      <div
+        className="review-track"
+        ref={trackRef}
+        onScroll={handleScroll}
+        onTouchStart={pause}
+        onTouchMove={pause}
+        onPointerDown={pause}
+        onWheel={pause}
+      >
+        {reviewsList.map((review) => (
+          <div className="review-slide" key={review.id}>
+          <div className="review-card">
 
-        <div className="review-top">
+            <div className="review-top">
 
-          <img
-            src={review.image || "/profile-info.png"}
-            alt={review.name}
-            className="review-image"
-            onError={(e) => { e.target.src = "/profile-info.png"; }}
-          />
+              <img
+                src={review.image || "/profile-info.png"}
+                alt={review.name}
+                className="review-image"
+                onError={(e) => { e.target.src = "/profile-info.png"; }}
+              />
 
-          <div className="review-user">
+              <div className="review-user">
 
-            <h3>
-              {review.name}
-            </h3>
+                <h3>
+                  {review.name}
+                </h3>
 
-            <div className="stars" style={{ display: "inline-flex", gap: "3px" }}>
-              {Array.from({ length: review.rating }).map((_, i) => (
-                <FaStar key={i} />
-              ))}
+                <div className="stars" style={{ display: "inline-flex", gap: "3px" }}>
+                  {Array.from({ length: review.rating }).map((_, i) => (
+                    <FaStar key={i} />
+                  ))}
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <p className="review-text">
+              "{review.text}"
+            </p>
+
+
+            <div className="verified-review" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <FaCheckCircle /> Verified Customer
             </div>
 
           </div>
-
-        </div>
-
-
-        <p className="review-text">
-          "{review.text}"
-        </p>
-
-
-        <div className="verified-review" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-          <FaCheckCircle /> Verified Customer
-        </div>
-
+          </div>
+        ))}
       </div>
 
 
@@ -147,7 +175,7 @@ function Reviews() {
                 ? "active"
                 : ""
             }
-            onClick={() => setCurrent(index)}
+            onClick={() => { pause(); goTo(index); }}
           ></span>
 
         ))}

@@ -116,9 +116,7 @@
 
 /* Hover */
 
-.bottom-menu .navlinks:hover {
-  color: #159bc5;
-}
+
 
 
 /* ================================
@@ -145,4 +143,21 @@
     font-size: 17px;
   }
 
+}
+
+/* Hover only for a real mouse, so it does not stay stuck after a tap */
+@media (hover: hover) and (pointer: fine) {
+  .bottom-menu .navlinks:hover {
+  color: #159bc5;
+}
+}
+
+.bottom-menu .navlinks {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  outline: none;
+}
+.bottom-menu .navlinks:focus-visible {
+  outline: 2px solid #159bc5;
+  outline-offset: -4px;
 }

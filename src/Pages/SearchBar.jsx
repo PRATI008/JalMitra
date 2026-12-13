@@ -6,6 +6,10 @@ import { useNavigate, NavLink, useSearchParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import Footer from '../Components/Footer';
 import { api } from '../services/api';
+import Skeleton from '../Components/Skeleton';
+import "../Pages/Home.css";
+import { detectLocation, getSavedLocation, sortByNearest } from '../utils/location';
+import { showSuccess, showError } from '../utils/notify';
 
 const SearchBar = () => {
   const navigate = useNavigate();
@@ -17,54 +21,32 @@ const SearchBar = () => {
   const [search, setSearch] = useState(initialSearch);
   const [waterType, setWaterType] = useState(initialWater);
 
-  const defaultSuppliers = [
-    {
-      id: 1,
-      name: "Mishra Water Supply",
-      location: "Aliganj, Lucknow",
-      distance: "1.3 km",
-      water: "Both",
-      price: 35,
-      rating: 4.5
-    },
-    {
-      id: 2,
-      name: "Fresh Drop Water",
-      location: "Gomti Nagar, Lucknow",
-      distance: "2.5 km",
-      water: "Normal",
-      price: 25,
-      rating: 4.8
-    },
-    {
-      id: 3,
-      name: "Aqua Pure",
-      location: "Hazratganj, Lucknow",
-      distance: "3.1 km",
-      water: "Cold",
-      price: 35,
-      rating: 4.7
-    },
-    {
-      id: 4,
-      name: "Sky Water Services",
-      location: "Indira Nagar, Lucknow",
-      distance: "4.2 km",
-      water: "Both",
-      price: 30,
-      rating: 4.6
-    }
-  ];
-
-  const [suppliers, setSuppliers] = useState(defaultSuppliers);
+  const [suppliers, setSuppliers] = useState(() => api.getCachedSuppliers());
+  const [loading, setLoading] = useState(suppliers.length === 0);
+  const [myLocation, setMyLocation] = useState(getSavedLocation);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
-    api.getSuppliers().then(data => {
-      if (data && data.length > 0) {
-        setSuppliers(data);
-      }
-    }).catch(() => {});
+    api.getSuppliers()
+      .then((data) => {
+        if (Array.isArray(data)) setSuppliers(data);
+      })
+      .finally(() => setLoading(false));
   }, []);
+
+  const handleCurrentLocation = async () => {
+    setLocating(true);
+    try {
+      const found = await detectLocation();
+      setMyLocation(found);
+      setSearch("");
+      showSuccess(`Showing suppliers near ${found.area}`);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const filteredSuppliers = suppliers.filter((supplier) => {
     const searchMatch =
@@ -82,6 +64,10 @@ const SearchBar = () => {
 
     return searchMatch && waterMatch;
   }).sort((a, b) => b.rating - a.rating);
+
+  const visibleSuppliers = myLocation
+    ? sortByNearest(filteredSuppliers, myLocation)
+    : filteredSuppliers;
 
   return (
     <>
@@ -110,6 +96,10 @@ const SearchBar = () => {
             placeholder="Search by area or supplier name"
           />
         </div>
+
+        <button type="button" className="use-location-btn" onClick={handleCurrentLocation} disabled={locating}>
+          <MdLocationOn /> {locating ? "Fetching location..." : myLocation ? `Near ${myLocation.area}` : "Use current location"}
+        </button>
 
         {/* FILTERS */}
         <div className="search-filters">
@@ -145,14 +135,16 @@ const SearchBar = () => {
 
         {/* SUPPLIER LIST */}
         <div className="search-supplier-list">
-          {filteredSuppliers.length === 0 ? (
+          {loading ? (
+            <Skeleton count={4} />
+          ) : visibleSuppliers.length === 0 ? (
             <div className="empty-result">
               <div><FaTint style={{ fontSize: "34px", color: "#159bc5" }} /></div>
               <h3>No Supplier Found</h3>
               <p>Try another area or water type.</p>
             </div>
           ) : (
-            filteredSuppliers.map((supplier) => (
+            visibleSuppliers.map((supplier) => (
               <div className="search-supplier-card" key={supplier.id}>
                 {/* IMAGE / ICON */}
                 <div className="supplier-image">
