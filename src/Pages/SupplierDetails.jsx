@@ -60,6 +60,7 @@ const suppliers = [
   ) || suppliers[0];
 
   const [supplier, setSupplier] = useState(initialSupplier);
+  const [supplierProducts, setSupplierProducts] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [locating, setLocating] = useState(false);
@@ -72,8 +73,19 @@ const suppliers = [
             setSupplier(data);
             setWaterType(data.water === "Normal" ? "Normal" : "Cold");
           }
+        });
+
+      const apiRoot =
+        import.meta.env.VITE_API_URL ||
+        (typeof window !== "undefined" && window.location.hostname === "localhost"
+          ? "http://localhost:5000/api"
+          : "https://jalmitra-backend-h0ky.onrender.com/api");
+      fetch(`${apiRoot}/supplier/products?supplierId=${id}`)
+        .then((r) => r.json())
+        .then((res) => {
+          setSupplierProducts(Array.isArray(res?.data) ? res.data : []);
         })
-        .catch(() => {})
+        .catch(() => setSupplierProducts([]))
         .finally(() => setLoading(false));
     }
   }, [id]);
@@ -581,29 +593,31 @@ const suppliers = [
 
           <div className="product-card">
 
-            <div>
+            {supplierProducts !== null && supplierProducts.length === 0 ? (
+              <div style={{ width: "100%", textAlign: "center", padding: "12px 0", color: "#b91c1c", fontWeight: 600, fontSize: "14px" }}>
+                Product is not available
+              </div>
+            ) : (
+              <>
+                <div>
+                  <h3>
+                    {supplierProducts?.[0]?.productName || "20L Water Can"}
+                  </h3>
+                  <p>
+                    {waterType === "Cold"
+                      ? "Cold Drinking Water"
+                      : "Normal Drinking Water"}
+                  </p>
+                </div>
 
-              <h3>
-                20L Water Can
-              </h3>
-
-              <p>
-                {waterType === "Cold"
-                  ? "Cold Drinking Water"
-                  : "Normal Drinking Water"}
-              </p>
-
-            </div>
-
-            <div className="product-price">
-
-              ₹{supplier.price}
-
-              <span>
-                / 20L
-              </span>
-
-            </div>
+                <div className="product-price">
+                  ₹{supplierProducts?.[0]?.price || supplier.price}
+                  <span>
+                    / 20L
+                  </span>
+                </div>
+              </>
+            )}
 
           </div>
 
@@ -693,6 +707,11 @@ const suppliers = [
             type="button"
             className="proceed-order-btn"
             onClick={handleProceedOrder}
+            disabled={supplierProducts !== null && supplierProducts.length === 0}
+            style={{
+              opacity: supplierProducts !== null && supplierProducts.length === 0 ? 0.5 : 1,
+              cursor: supplierProducts !== null && supplierProducts.length === 0 ? "not-allowed" : "pointer"
+            }}
           >
             Proceed to Order
           </button>
