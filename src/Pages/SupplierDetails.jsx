@@ -519,6 +519,22 @@ const suppliers = [
           </div>
 
 
+          {supplier.isAvailable === false && (
+            <div style={{
+              margin: "12px 15px",
+              padding: "14px 16px",
+              background: "#FEF2F2",
+              border: "1px solid #FECACA",
+              borderRadius: "12px",
+              color: "#B91C1C",
+              fontSize: "13px",
+              fontWeight: 600,
+              textAlign: "center"
+            }}>
+              Currently Unavailable: {supplier.unavailableMessage || "Abhi ke liye supply available nahi hai, jald hi wapas chalu hogi."}
+            </div>
+          )}
+
           {/* =================================
               WATER TYPE
           ================================== */}
@@ -707,10 +723,10 @@ const suppliers = [
             type="button"
             className="proceed-order-btn"
             onClick={handleProceedOrder}
-            disabled={supplierProducts !== null && supplierProducts.length === 0}
+            disabled={supplier.isAvailable === false || (supplierProducts !== null && supplierProducts.length === 0)}
             style={{
-              opacity: supplierProducts !== null && supplierProducts.length === 0 ? 0.5 : 1,
-              cursor: supplierProducts !== null && supplierProducts.length === 0 ? "not-allowed" : "pointer"
+              opacity: (supplier.isAvailable === false || (supplierProducts !== null && supplierProducts.length === 0)) ? 0.5 : 1,
+              cursor: (supplier.isAvailable === false || (supplierProducts !== null && supplierProducts.length === 0)) ? "not-allowed" : "pointer"
             }}
           >
             Proceed to Order

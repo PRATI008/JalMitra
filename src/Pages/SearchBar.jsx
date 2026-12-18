@@ -159,11 +159,22 @@ const SearchBar = () => {
                 <div className="search-supplier-info">
                   <div className="supplier-name-row">
                     <h3>{supplier.name}</h3>
-                    <span className="supplier-rating">
-                      <FaStar />
-                      {supplier.rating}
-                    </span>
+                    {supplier.isAvailable === false ? (
+                      <span style={{ fontSize: "10px", fontWeight: 700, padding: "2px 8px", borderRadius: "999px", background: "#FEF2F2", color: "#B91C1C", border: "1px solid #FECACA" }}>
+                        Unavailable
+                      </span>
+                    ) : (
+                      <span className="supplier-rating">
+                        <FaStar />
+                        {supplier.rating}
+                      </span>
+                    )}
                   </div>
+                  {supplier.isAvailable === false && (
+                    <p style={{ margin: "4px 0", fontSize: "11px", color: "#B91C1C", fontWeight: 500 }}>
+                      {supplier.unavailableMessage || "Currently unavailable — will resume supply soon."}
+                    </p>
+                  )}
 
                   <p className="supplier-location">
                     <MdLocationOn />
